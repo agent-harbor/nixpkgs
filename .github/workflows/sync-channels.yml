@@ -18,6 +18,10 @@ on:
         description: "Build and publish even when the channel would not change"
         type: boolean
         default: false
+  # The Agent Harbor release sends this event after it bumps the package. It is
+  # the daily run, started now: nothing is read from the event.
+  repository_dispatch:
+    types: [agent-harbor-bump]
 
 permissions:
   contents: read
