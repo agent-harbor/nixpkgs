@@ -23,16 +23,16 @@
 
 buildGoModule (finalAttrs: {
   pname = "lnd";
-  version = "0.20.5-beta";
+  version = "0.20.8-beta";
 
   src = fetchFromGitHub {
     owner = "lightningnetwork";
     repo = "lnd";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-D716hYAsl11JwJP2+IeL43J2u4w3JZXhoNRRooujUEg=";
+    hash = "sha256-UUnJ4Z6Pb0PrO0ZFNcRhJllZiS1jpIXgB5Hsxge5drs=";
   };
 
-  vendorHash = "sha256-eLYXXD3CLjH/8X8QiIAk2paA72US35dfT6oggc6yA84=";
+  vendorHash = "sha256-yCAOi4ne9ws/v8DVwgyL+hYEozE4vc8VvYtBU6rY5W8=";
 
   subPackages = [
     "cmd/lncli"

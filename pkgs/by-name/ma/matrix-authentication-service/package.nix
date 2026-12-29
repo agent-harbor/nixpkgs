@@ -1,6 +1,6 @@
 {
   lib,
-  rustPackages_1_97,
+  rustPackages_1_98,
   fetchFromGitHub,
   fetchPnpmDeps,
   pnpm_11,
@@ -20,20 +20,20 @@
 let
   pnpm = pnpm_11;
 in
-rustPackages_1_97.rustPlatform.buildRustPackage (finalAttrs: {
+rustPackages_1_98.rustPlatform.buildRustPackage (finalAttrs: {
   pname = "matrix-authentication-service";
-  version = "1.27.1";
+  version = "1.31.1";
 
   src = fetchFromGitHub {
     owner = "element-hq";
     repo = "matrix-authentication-service";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-mWlrhG0jbkN2HhGOHyKjCYT3Rvcr0aqCek+87tnKSP8=";
+    hash = "sha256-wrPw9iSZ7/NwQ+krvL8vNwKs5OrkTyY6WubRgUHDs8g=";
   };
 
   patches = [ ./remove-runtime.patch ];
 
-  cargoHash = "sha256-kQs7u8zX3Kf188SA0iYDQK5Zn6z6oXaASXwiqjI+9hY=";
+  cargoHash = "sha256-M0idfjG1QSUmYFJfEVDjVQqlMiITkd9JFKosRWeE2Vg=";
 
   pnpmDeps = fetchPnpmDeps {
     inherit (finalAttrs)
@@ -44,7 +44,7 @@ rustPackages_1_97.rustPlatform.buildRustPackage (finalAttrs: {
       ;
     inherit pnpm;
     fetcherVersion = 4;
-    hash = "sha256-tbSKI3W/gceZLmv+Ol0MNp2a0gmbKc7imMnTRkFDKHI=";
+    hash = "sha256-iEg+1c6/nGZZyBRBsKJMoKp9DoHMhSu6PlPJ9fdS5Jk=";
   };
 
   pnpmRoot = "frontend";

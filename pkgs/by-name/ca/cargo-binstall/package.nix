@@ -1,6 +1,6 @@
 {
   lib,
-  rustPlatform,
+  rustPackages_1_100,
   fetchFromGitHub,
   pkg-config,
   bzip2,
@@ -9,18 +9,18 @@
   versionCheckHook,
 }:
 
-rustPlatform.buildRustPackage (finalAttrs: {
+rustPackages_1_100.rustPlatform.buildRustPackage (finalAttrs: {
   pname = "cargo-binstall";
-  version = "1.19.1";
+  version = "1.31.0";
 
   src = fetchFromGitHub {
     owner = "cargo-bins";
     repo = "cargo-binstall";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-b4S8oPK1U84Oy3hhJSxJxToaFF5l4V2Tea0kGn3hW0A=";
+    hash = "sha256-z6oQxoJLFYG1j2LaMn1CPRZhawDncBSl1ZxuF4JJzLA=";
   };
 
-  cargoHash = "sha256-E+exhtfJiOTQIZm44WyA0yptUn7wymXFRlDyAsshcKA=";
+  cargoHash = "sha256-4gu5Svf2fLLtmGTIpLNcGCX+i0GJhymF5+LSf8SeGsQ=";
 
   nativeBuildInputs = [
     pkg-config
@@ -50,6 +50,11 @@ rustPlatform.buildRustPackage (finalAttrs: {
     "-p"
     "cargo-binstall"
   ];
+
+  # The tests need a system root certificate to be set
+  preCheck = ''
+    export SSL_CERT_FILE="$PWD/crates/bin/tests/root-certificates/isrg-root-x2.pem"
+  '';
 
   checkFlags = [
     # requires internet access

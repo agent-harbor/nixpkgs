@@ -12,18 +12,18 @@ buildDotnetModule (finalAttrs: {
   __structuredAttrs = true;
 
   pname = "source2viewer-cli";
-  version = "20.0";
+  version = "21.2";
 
   src = fetchFromGitHub {
     owner = "ValveResourceFormat";
     repo = "ValveResourceFormat";
     tag = finalAttrs.version;
-    hash = "sha256-GgDRWrZKqAaWL145r6sAqPA31B8KmqW9XlxG75vzESM=";
+    hash = "sha256-EBvrqNHgfqw3umMkoVwSqoBt4Vr6spf/Z4h01nCOUbY=";
   };
 
   projectFile = "CLI/CLI.csproj";
-  dotnet-sdk = dotnetCorePackages.sdk_10_0;
-  dotnet-runtime = dotnetCorePackages.runtime_10_0;
+  dotnet-sdk = dotnetCorePackages.sdk_11_0;
+  dotnet-runtime = dotnetCorePackages.runtime_11_0;
   nugetDeps = ./deps.json;
 
   executables = [ "Source2Viewer-CLI" ];

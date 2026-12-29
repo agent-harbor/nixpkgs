@@ -168,7 +168,7 @@ in
   };
 
   wlroots_0_20 = generic {
-    version = "0.20.0";
-    hash = "sha256-hVJlJiJK6+9RkgkmQzUzb8ypVMqsNhbQG6KfeCvxtb0=";
+    version = "0.20.3";
+    hash = "sha256-MVrcintehUP69AwgO+5kX2foA2fxFcCEFyMVXETCawU=";
   };
 }

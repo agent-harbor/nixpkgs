@@ -215,7 +215,7 @@ let
             ${optionalString cfg.recommendedTlsSettings ''
               # Consider https://ssl-config.mozilla.org/#server=nginx&config=intermediate as the lower bound
 
-              ssl_conf_command Groups "X25519MLKEM768:X25519:P-256:P-384";
+              ssl_conf_command Groups "X25519MLKEM768:P-384:X25519:P-256";
               ssl_session_timeout 1d;
               ssl_session_cache shared:SSL:10m;
               # Breaks forward secrecy: https://github.com/mozilla/server-side-tls/issues/135
@@ -1706,7 +1706,15 @@ in
       rotate = 26;
       compress = true;
       delaycompress = true;
-      postrotate = "[ ! -f /var/run/nginx/nginx.pid ] || kill -USR1 `cat /var/run/nginx/nginx.pid`";
+      # Run postrotate script only once after rotation of all log files:
+      sharedscripts = true;
+      # systemd picks the process to signal. nginx writes its PID once it handles signals,
+      # so a non-empty PID file only shows that nginx is ready (nginx -t leaves it empty).
+      postrotate = ''
+        if ${config.systemd.package}/bin/systemctl --quiet is-active nginx.service && [ -s /run/nginx/nginx.pid ]; then
+          ${config.systemd.package}/bin/systemctl kill --kill-whom=main --signal=USR1 nginx.service
+        fi
+      '';
     };
   };
 }

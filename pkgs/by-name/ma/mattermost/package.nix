@@ -27,10 +27,10 @@
     #
     # Ensure you also check ../mattermostLatest/package.nix.
     regex = "^v(11\\.7\\.[0-9]+)$";
-    version = "11.7.13";
-    srcHash = "sha256-Eq/JLbu51Z22dWlI6WVtRSnhQjOsCfsxiXXagy/lv18=";
-    vendorHash = "sha256-SUKDVVnHAuS1SDdVXn5onU/0fx6IEc48yrWr+zOeZng=";
-    npmDepsHash = "sha256-/S0TGcbP8wVLR2zOkl0KIs0edg/xSpNnBKbwHh3+FmE=";
+    version = "11.7.16";
+    srcHash = "sha256-3a7glTg1AE3VEFyBxr2kbZj3oh+2t+LQsE4NJIdlwWw=";
+    vendorHash = "sha256-X4tuQhPdwh9Fo2AfyyI6bWtWp1HZmk/330r6Kx+6qTs=";
+    npmDepsHash = "sha256-NdZ5EyZnrVQ4xxm/JGCtymuIdkRVj6O27P5tUjvZqKA=";
     lockfileOverlay = ''
       .packages["node_modules/rollup"] |= (del(.resolved, .integrity) | .version = "2.80.0")
     '';
@@ -268,6 +268,8 @@ buildMattermost rec {
       makeCacheWritable = true;
       forceGitDeps = true;
 
+      # Upstream pins exact node and npm versions
+      npmFlags = [ "--engine-strict=false" ];
       npmRebuildFlags = [ "--ignore-scripts" ];
 
       buildPhase = ''

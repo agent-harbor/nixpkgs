@@ -1,7 +1,7 @@
 {
   lib,
   stdenv,
-  rustPlatform,
+  rustPackages_1_98,
   fetchFromGitHub,
   nix-update-script,
 
@@ -21,13 +21,13 @@
   taplo,
   uv,
   which,
+  writableTmpDirAsHomeHook,
   yasm,
 
   # runtime deps
   fontconfig,
   freetype,
   gst_all_1,
-  harfbuzz,
   libGL,
   libunwind,
   libxkbcommon,
@@ -46,6 +46,8 @@
 }:
 
 let
+  inherit (rustPackages_1_98) rustPlatform;
+
   # match .python-version
   customPython = python311.withPackages (
     ps: with ps; [
@@ -69,13 +71,13 @@ in
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "servo";
-  version = "0.7.0";
+  version = "0.9.0";
 
   src = fetchFromGitHub {
     owner = "servo";
     repo = "servo";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-blDr9zZHHAGqK8Eoh0ixazeUDZKr2T1El7Y5k2axXcc=";
+    hash = "sha256-kDjJcAWQqTle/lBoZwNAjg+q1ack1NlJLdwPuUeTucU=";
     # Breaks reproducibility depending on whether the picked commit
     # has other ref-names or not, which may change over time, i.e. with
     # "ref-names: HEAD -> main" as long this commit is the branch HEAD
@@ -85,7 +87,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     '';
   };
 
-  cargoHash = "sha256-3jUZNiESi9zYFQAbf1dYmHVgHNzmD2aY2CuS8K7SxEY=";
+  cargoHash = "sha256-LrtUGdDrO10t2+puY/EiZ687iADXjavKxFQstRNF7RU=";
 
   postPatch = ''
     # The mozjs crates all use cbindgen with `cargo metadata` invocations,
@@ -116,10 +118,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
       --replace-fail '"--target={clang_target}"' '"--target=${stdenv.hostPlatform.config}"'
   '';
 
-  # set `HOME` to a temp dir for write access
   # Fix invalid option errors during linking (https://github.com/mozilla/nixpkgs-mozilla/commit/c72ff151a3e25f14182569679ed4cd22ef352328)
   preConfigure = ''
-    export HOME=$TMPDIR
     unset AS
   '';
 
@@ -140,6 +140,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     taplo
     uv
     which
+    writableTmpDirAsHomeHook
     yasm
   ];
 
@@ -151,7 +152,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
     gst_all_1.gst-plugins-good
     gst_all_1.gst-plugins-bad
     gst_all_1.gst-plugins-ugly
-    harfbuzz
     libunwind
     libGL
     zlib

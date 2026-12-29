@@ -15,14 +15,16 @@ let
   variants = {
     # ./update-xanmod.sh lts
     lts = {
-      version = "6.18.58";
-      hash = "sha256-qb/wngB9sURju6P+tq9/cyV3DpDDkRPSeBmFmTVUSJ4=";
+      version = "6.18.69";
+      hash = "sha256-6vUjHl6rFJs2KIXjb3b1x0mcOnlD5+bYRhL5N55tJsI=";
       isLTS = true;
+      suffix = "xanmod2";
     };
     # ./update-xanmod.sh main
     main = {
-      version = "7.2.12";
-      hash = "sha256-Z+JTKbWyaD8TOfzcAnmPLRI1hIGeK/QscmnCK2GFS8s=";
+      version = "7.3.10";
+      hash = "sha256-D40gj2tA+a31tOPSoPBI0xssmSjv8xUhKpXjb55VnHI=";
+      suffix = "xanmod2";
     };
   };
 

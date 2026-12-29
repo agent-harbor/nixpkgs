@@ -14,16 +14,16 @@
 
 buildGoModule (finalAttrs: {
   pname = "openbao";
-  version = "2.6.4";
+  version = "2.6.6";
 
   src = fetchFromGitHub {
     owner = "openbao";
     repo = "openbao";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-xj8mFvUzwNnbcIMsOJ2mN7ZpXExYStNepigFm9xBGJ0=";
+    hash = "sha256-Dj8d3Ku2PDI+zKgv70SS3LBv43XifU+mqU0hTuvPmnw=";
   };
 
-  vendorHash = "sha256-gC8KgYH2N1PsC/Fy7NLWyMk3FZPJo9tKrqfdTPxaNnQ=";
+  vendorHash = "sha256-m5FXBoliWqf46tkS4DIjsusBQNyGt8B3pqhdfJ+YpSo=";
 
   proxyVendor = true;
 

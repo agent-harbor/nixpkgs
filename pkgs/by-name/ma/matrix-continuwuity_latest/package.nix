@@ -17,7 +17,7 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "matrix-continuwuity";
-  version = "26.9.1";
+  version = "26.11.1";
 
   __structuredAttrs = true;
 
@@ -26,10 +26,16 @@ rustPlatform.buildRustPackage (finalAttrs: {
     owner = "continuwuation";
     repo = "continuwuity";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-z9iOdSjTvv+kDJaoAyKTzrY0ge2KM90H4tM8ir52RMQ=";
+    hash = "sha256-PLWzKJOYW1p9UcGWM8sxf2F7H7TIsIbz8ZKmB2f7yV8=";
   };
 
-  cargoHash = "sha256-dbTrgE0+OzHhD3rjQciZfRIBivvZa0YZyKpTP8XOzZI=";
+  cargoHash = "sha256-QWzK8vHioKoDGaaKpbiyzZHAp30aXZXIRYJw/or72+U=";
+
+  patches = [
+    # continuwuity 26.11 relies on unstable features not in nixpkgs 26.05's rustc, so we patch
+    # the source to flip the feature flag back on
+    ./add-feature.patch
+  ];
 
   nativeBuildInputs = [
     pkg-config
@@ -47,6 +53,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
     ZSTD_SYS_USE_PKG_CONFIG = true;
     ROCKSDB_INCLUDE_DIR = "${finalAttrs.rocksdb}/include";
     ROCKSDB_LIB_DIR = "${finalAttrs.rocksdb}/lib";
+    # workaround allowing use of unstable Rust features even in stable toolchains
+    RUSTC_BOOTSTRAP = 1;
   };
 
   rocksdb = callPackage ./rocksdb.nix { }; # make used rocksdb version available (e.g., for backup scripts)

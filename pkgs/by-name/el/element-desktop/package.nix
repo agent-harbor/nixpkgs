@@ -5,7 +5,7 @@
   makeWrapper,
   makeDesktopItem,
   nodejs,
-  electron_42,
+  electron_45,
   element-web,
   callPackage,
   typescript,
@@ -17,28 +17,29 @@
   commandLineArgs ? "",
   fetchPnpmDeps,
   pnpmConfigHook,
-  pnpm_11,
+  pnpm_12,
   faketty,
   asar,
   copyDesktopItems,
   darwin,
   actool,
+  re-plistbuddy,
 }:
 
 let
-  pnpm = pnpm_11;
-  electron = electron_42;
+  pnpm = pnpm_12;
+  electron = electron_45;
   seshat = callPackage ./seshat { };
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "element-desktop";
-  version = "1.12.30";
+  version = "1.12.38";
 
   src = fetchFromGitHub {
     owner = "element-hq";
     repo = "element-web";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-4MdfIEfpWtYHmBGMX7d1S/PgUpHLTLIkVT28/LpeSm0=";
+    hash = "sha256-DHb5ThUo1yUPgeiGvjo1Z6jqDzQ0sJtgzr08o473l0M=";
   };
 
   pnpmDeps = fetchPnpmDeps {
@@ -48,11 +49,16 @@ stdenv.mkDerivation (finalAttrs: {
       src
       ;
     inherit pnpm;
-    fetcherVersion = 4;
-    hash = "sha256-6Kyv9Hp6p04JVmDfAyMkb0AAbRqswthNvku0S42QzDA=";
+    fetcherVersion = 5;
+    hash = "sha256-b1z7NrRVdyyUsBjPDZevefWqM9E3ftoRogsJCmTMrQE=";
   };
 
-  env.ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
+  env = {
+    ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
+  }
+  // lib.optionalAttrs stdenv.hostPlatform.isDarwin {
+    NX_DAEMON = "false";
+  };
 
   nativeBuildInputs = [
     asar
@@ -70,6 +76,7 @@ stdenv.mkDerivation (finalAttrs: {
   ++ lib.optionals stdenv.hostPlatform.isDarwin [
     darwin.autoSignDarwinBinariesHook
     actool
+    re-plistbuddy # plutil for the upstream ASAR integrity check
   ];
 
   inherit seshat;
@@ -83,12 +90,29 @@ stdenv.mkDerivation (finalAttrs: {
     # `@electron/fuses` tries to run `codesign` and fails. Disable and use autoSignDarwinBinariesHook instead
     substituteInPlace ./electron-builder.ts \
       --replace-fail "resetAdHocDarwinSignature:" "// resetAdHocDarwinSignature:"
+  ''
+  + lib.optionalString (!stdenv.hostPlatform.isDarwin) ''
 
     # Need to disable asar integrity check to copy in native seshat files, see postBuild phase
     substituteInPlace ./electron-builder.ts \
       --replace-fail "enableEmbeddedAsarIntegrityValidation: true" "enableEmbeddedAsarIntegrityValidation: false"
+  ''
+  + ''
 
     cd ../../
+  '';
+
+  preBuild = lib.optionalString stdenv.hostPlatform.isDarwin ''
+    patchShebangs apps/*/node_modules/.bin packages/*/node_modules/.bin
+
+    # Replace the native module before electron-builder records the ASAR hashes in Info.plist.
+    (
+      cd apps/desktop
+      binary=$(node -p "require.resolve('@matrix-org/seshat-darwin-' + process.arch, {
+        paths: [require.resolve('@matrix-org/seshat')]
+      })")
+      cp --remove-destination "$seshat/index.node" "$binary"
+    )
   '';
 
   # faketty is required to work around a bug in nx.
@@ -104,11 +128,13 @@ stdenv.mkDerivation (finalAttrs: {
     # Not used here because we link element-web in installPhase, but electron-builder throws an error if it is not present
     asar p ${element-web} apps/desktop/webapp.asar
 
-    faketty pnpm -C apps/desktop exec nx build:ts
-    faketty pnpm -C apps/desktop exec nx build:res
+    faketty pnpm -C apps/desktop exec nx build:ts --outputStyle=static
+    faketty pnpm -C apps/desktop exec nx build:res --outputStyle=static
     pnpm -C apps/desktop exec electron-builder --dir -c.electronDist=electron-dist -c.electronVersion=${electron.version} -c.mac.identity=null
 
     cd apps/desktop
+  ''
+  + lib.optionalString (!stdenv.hostPlatform.isDarwin) ''
 
     # relative path to app.asar differs on Linux and MacOS
     packed=$(find ./dist -name app.asar)
@@ -118,6 +144,8 @@ stdenv.mkDerivation (finalAttrs: {
     cp -r $seshat tmp-app/node_modules/matrix-seshat
 
     asar pack tmp-app "$packed"
+  ''
+  + ''
 
     # element-web is linked into the output during installPhase.
     find ./dist -name webapp.asar -delete
@@ -189,7 +217,7 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   meta = {
-    description = "Feature-rich client for Matrix.org";
+    description = "Matrix client for desktop";
     homepage = "https://element.io/";
     changelog = "https://github.com/element-hq/element-web/blob/v${finalAttrs.version}/CHANGELOG.md";
     license = lib.licenses.agpl3Plus;

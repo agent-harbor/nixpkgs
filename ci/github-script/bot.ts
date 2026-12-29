@@ -351,19 +351,7 @@ export default async ({
           exclude_pull_requests: true,
           head_sha: pull_request.head.sha,
         })
-      ).data.workflow_runs[0] ??
-      // TODO: Remove this after 2026-02-01, at which point all pr.yml artifacts will have expired.
-      (
-        await github.rest.actions.listWorkflowRuns({
-          ...context.repo,
-          // In older PRs, we need pr.yml instead of pull-request-target.yml.
-          workflow_id: 'pr.yml',
-          event: 'pull_request_target',
-          exclude_pull_requests: true,
-          head_sha: pull_request.head.sha,
-        })
-      ).data.workflow_runs[0] ??
-      {}
+      ).data.workflow_runs[0] ?? {}
 
     // Newer PRs might not have run Eval to completion, yet.
     // Older PRs might not have an eval.yml workflow, yet.
@@ -456,8 +444,12 @@ export default async ({
       // Exclude NixOS module commits like "nixos/ncps: types.str -> types.path"
       const updatePackagePattern =
         /^(?<!nixos\/)\S+: [\w.-]*\d[\w.-]* (->|→) [\w.-]*\d[\w.-]*$/
-      const commitsIndicateUpdate = commitSubjects.some((msg) =>
-        updatePackagePattern.test(msg),
+      const commitsIndicateUpdate = commitSubjects.some(
+        (msg) =>
+          // Prevent ReDOS by only testing subjects that are a semi-reasonable length.
+          // People shouldn't write subjects longer than 200 characters;
+          // if they do, they can live without the label.
+          msg.length <= 200 && updatePackagePattern.test(msg),
       )
       evalLabels['8.has: package (update)'] = commitsIndicateUpdate
 
@@ -529,10 +521,21 @@ export default async ({
           ),
         ).map((id) => parseInt(id))
 
+        const hasNoDefaultReviewersFrom = (
+          idsOrLogins: number[] | string[],
+        ) => {
+          if (idsOrLogins.length !== 1) return idsOrLogins.length === 0
+
+          return typeof idsOrLogins[0] === 'number'
+            ? idsOrLogins[0] === pull_request.user.id
+            : idsOrLogins[0].toLowerCase() ===
+                pull_request.user.login.toLowerCase()
+        }
+
         prLabels['7.no default reviewers'] =
-          user_maintainers.length === 0 &&
-          team_maintainers.length === 0 &&
-          owners.length === 0
+          hasNoDefaultReviewersFrom(user_maintainers) &&
+          hasNoDefaultReviewersFrom(team_maintainers) &&
+          hasNoDefaultReviewersFrom(owners)
 
         // We set this label earlier already, but the current PR state can be very different
         // after handleReviewers has requested reviews, so update it in this case to prevent

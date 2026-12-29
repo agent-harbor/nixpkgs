@@ -23,8 +23,8 @@ let
       [ ];
 in
 buildNodejs {
-  version = "26.12.1";
-  sha256 = "053e3b296859b6d8d93f99ef97fa9cec1c4ee171c72968100c649978c1dbd38c";
+  version = "26.15.1";
+  sha256 = "d8c56403ffefb6540335541eb03261a3bb107ada6f4f5798b39890f35556e1f7";
   patches =
     (lib.optional (!(stdenv.hostPlatform.emulatorAvailable buildPackages)) (fetchpatch2 {
       url = "https://raw.githubusercontent.com/buildroot/buildroot/2f0c31bffdb59fb224387e35134a6d5e09a81d57/package/nodejs/nodejs-src/0003-include-obj-name-in-shared-intermediate.patch";
@@ -65,9 +65,6 @@ buildNodejs {
         ];
         revert = true;
       })
-
-      # TODO: remove once https://github.com/nodejs/node/pull/66735 in included in a release
-      ./gtest-integration-fix.patch
     ]
     ++ gypPatches;
 }

@@ -94,6 +94,14 @@ python.pkgs.buildPythonApplication rec {
       url = "https://github.com/pretix/pretix/commit/a86f6f295d1e02f8f228f00e0892b5c8d56c481e.patch";
       hash = "sha256-bbQ/+Xq43nDABEuRy0RQojCS96l3+qjNdVeoD3c9+wc=";
     })
+    # Follow-up to the CVE-2026-101266 fix, which made checkout validate every step before the
+    # selected one, so completing a step could bounce back with "please enter your name" or an
+    # empty cart. Upstream shipped it with that fix in 2026.5.6, 2026.6.3, 2026.7.2 and 2026.8.0.
+    (fetchpatch {
+      name = "CVE-2026-101266-hotfix.patch";
+      url = "https://github.com/pretix/pretix/commit/d339e1d594db4511233cb238f15eee902d664454.patch";
+      hash = "sha256-YorWv3P62Iot/wR1SuK7KCNk0KFSjUW7ZQlWCb/n7gw=";
+    })
     (fetchpatch {
       name = "CVE-2026-101267.patch";
       url = "https://github.com/pretix/pretix/commit/afe87dcda1a25a8bded9e21dc55e817d6f23ad24.patch";
@@ -118,6 +126,26 @@ python.pkgs.buildPythonApplication rec {
       name = "CVE-2026-101269.patch";
       url = "https://github.com/pretix/pretix/commit/abeb615d3d093093668ebaaa0966301640b3a88e.patch";
       hash = "sha256-glYhBPL6pVKYlFDmEoPQrrO2L2SxMQOZ3A1Q20uFiew=";
+    })
+    (fetchpatch {
+      name = "CVE-2026-101273.patch";
+      url = "https://github.com/pretix/pretix/commit/122f04019e8fcb1eae94139f6eb21899a36fe313.patch";
+      hash = "sha256-oUCSxA4QaFGvz7HqIA36+a/A/o1uijhyc4Y1+2zG9Lo=";
+    })
+    (fetchpatch {
+      name = "CVE-2026-101274.patch";
+      url = "https://github.com/pretix/pretix/commit/e7193f28845a9c624a9822edd2452f47ef028b10.patch";
+      hash = "sha256-rLZ+Nv6Myj/c/H3/PX2rQ6DMqmrA3r5C1Lz8In+maxo=";
+    })
+    (fetchpatch {
+      name = "CVE-2026-101272.patch";
+      url = "https://github.com/pretix/pretix/commit/eabfe9c2fab6ad61a8325d6a766324830fce43b6.patch";
+      hash = "sha256-YXetX9/kwV6qEbRjwqz5VPPkZWPaWESwpXcrdRC6MhA=";
+    })
+    (fetchpatch {
+      name = "CVE-2026-125744.patch";
+      url = "https://github.com/pretix/pretix/commit/cf48fd3a77380df8da42d6d504904f48a7fbf38a.patch";
+      hash = "sha256-OxpBuEMwhcEjksDx5oEYgX51pHX1XQfNs8elUoKJW2o=";
     })
   ];
 
@@ -358,5 +386,8 @@ python.pkgs.buildPythonApplication rec {
     maintainers = with lib.maintainers; [ hexa ];
     mainProgram = "pretix-manage";
     platforms = lib.platforms.linux;
+    knownVulnerabilities = [
+      "CVE-2026-127174: https://github.com/advisories/GHSA-cvm5-63v7-9qvf"
+    ];
   };
 }
